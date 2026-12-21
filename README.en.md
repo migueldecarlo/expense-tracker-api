@@ -20,7 +20,9 @@ A REST API for tracking personal expenses, built with **C#, ASP.NET Core and EF 
 | Categories | `GET/POST /api/categories`, `GET/PUT/DELETE /api/categories/{id}` | Unique name. A category with transactions cannot be deleted (409). |
 | Transactions | `GET/POST /api/transactions`, `GET/PUT/DELETE /api/transactions/{id}` | Amount above zero. The type (expense or income) comes from the category. Filter by date range, category and type, with paging. |
 | Budgets | `GET /api/budgets?year=&month=`, `PUT /api/budgets`, `DELETE /api/budgets/{id}` | Expense categories only. One per category per month (`PUT` creates or updates). |
-| Report | `GET /api/reports/monthly?year=&month=` | Total income, expenses and balance. Per category: total, % of budget used and status `Ok`, `Warning` (from 80%) or `Over` (above the limit). |
+| Monthly report | `GET /api/reports/monthly?year=&month=` | Total income, expenses and balance. Per category: total, % of budget used and status `Ok`, `Warning` (from 80%) or `Over` (above the limit). |
+| Yearly summary | `GET /api/reports/yearly?year=&categoryId=` | Income, expenses and balance for each of the 12 months (LINQ query with `GroupBy`). Category is optional. |
+| Ranking | `GET /api/reports/ranking?from=&to=&type=&top=` | Categories that spent (or earned) the most in a period: position, total, number of transactions, average and % of the total. Built with a **stored procedure called with Dapper**. |
 | Health | `GET /health` | Checks that the API can reach the database. |
 
 Errors use the standard **ProblemDetails** format (RFC 9457): 400 for invalid data or a broken rule, 404 for a missing record and 409 for a conflict.
@@ -45,8 +47,11 @@ flowchart LR
     C[HTTP client] --> CT[Controllers<br/>DTO validation]
     CT --> S[Services<br/>business rules]
     S --> R[MonthlyReportBuilder<br/>pure calculation]
-    S --> DB[(AppDbContext<br/>EF Core)]
+    S --> DB[(AppDbContext<br/>EF Core + LINQ)]
+    S --> DP[Dapper]
     DB --> SQL[(SQL Server)]
+    DP --> SP[[usp_GetCategoryRanking]]
+    SP --> SQL
 ```
 
 | Folder | Purpose |
@@ -64,11 +69,21 @@ flowchart LR
 - **Money is stored as `decimal(18,2)`**, never `float`.
 - **Migrations run when the API starts** (can be turned off with `Database:MigrateOnStartup`), with connection retries for when SQL Server is still starting.
 
+## EF Core, LINQ and Dapper: when to use each
+
+| Where | Tool | Why |
+|---|---|---|
+| CRUD (categories, transactions, budgets) | **EF Core** | Change tracking, migrations and typed queries. For create, update and delete it is the simplest and safest option. |
+| Monthly report and yearly summary | **LINQ with EF Core** | Grouping and summing (`GroupBy` + `Sum`) with filters reads clearly in C#, and EF Core translates it into a `GROUP BY` that runs in SQL Server. See [`YearlySummaryService`](src/ExpenseTracker.Api/Services/YearlySummaryService.cs). |
+| Ranking for a period | **Stored procedure + Dapper** | The ranking uses SQL Server features that read better in plain SQL: a CTE, `RANK() OVER` and `SUM() OVER ()` for the % of the total. In a procedure the SQL lives in one place and can be tuned in the database. Dapper just calls the procedure and fills the DTO, without EF Core change tracking, which a read-only query does not need. |
+
+The procedure [`dbo.usp_GetCategoryRanking`](src/ExpenseTracker.Api/Data/Migrations/20261221164639_AddCategoryRankingProcedure.cs) is created by an **EF Core migration**, so it ships with the rest of the database, with no manual script. Dapper uses the same connection as the `DbContext`, so there is only one connection string. See [`CategoryRankingService`](src/ExpenseTracker.Api/Services/CategoryRankingService.cs).
+
 ## Tests
 
-**34 tests with xUnit**:
+**42 tests with xUnit**:
 - **Unit:** the budget status rule (80% warning, over the limit, no budget) and the report calculation.
-- **Integration:** start the whole API in memory with `WebApplicationFactory` against a **real SQL Server in a container** (Testcontainers). The database is wiped before each test with Respawn. They cover HTTP status codes, validation, filters, paging, rules and the report end to end.
+- **Integration:** start the whole API in memory with `WebApplicationFactory` against a **real SQL Server in a container** (Testcontainers). The database is wiped before each test with Respawn. They cover HTTP status codes, validation, filters, paging, rules and the reports end to end, including the stored procedure (created by the migration in the test database) and the LINQ query of the yearly summary.
 
 ```bash
 dotnet test   # Docker must be running, for the test SQL Server
@@ -111,7 +126,7 @@ The connection string is in `src/ExpenseTracker.Api/appsettings.json` (`Connecti
 
 ## Stack
 
-C# 14 · .NET 10 · ASP.NET Core Web API · Entity Framework Core 10 · SQL Server 2022 · xUnit v3 · WebApplicationFactory · Testcontainers · Respawn · Docker · Docker Compose · GitHub Actions · OpenAPI · Scalar
+C# 14 · .NET 10 · ASP.NET Core Web API · Entity Framework Core 10 · LINQ · Dapper · SQL Server 2022 (T-SQL, stored procedure) · xUnit v3 · WebApplicationFactory · Testcontainers · Respawn · Docker · Docker Compose · GitHub Actions · OpenAPI · Scalar
 
 ## Author
 

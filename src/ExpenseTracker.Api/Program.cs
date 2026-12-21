@@ -18,6 +18,8 @@ builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<BudgetService>();
 builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<YearlySummaryService>();
+builder.Services.AddScoped<CategoryRankingService>();
 
 builder.Services
     .AddControllers()
