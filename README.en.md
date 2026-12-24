@@ -1,6 +1,6 @@
 # Expense Tracker API
 
-[![CI](https://github.com/migueldecarlogomes/expense-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/migueldecarlogomes/expense-tracker-api/actions/workflows/ci.yml)
+[![CI](https://github.com/migueldecarlo/expense-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/migueldecarlo/expense-tracker-api/actions/workflows/ci.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927)
 
@@ -8,8 +8,8 @@
 
 A REST API for tracking personal expenses, built with **C#, ASP.NET Core and EF Core**. You create categories, record expenses and income, set a monthly budget per category and get a report with your balance and how much of each budget you have used.
 
-📄 **API docs:** [migueldecarlogomes.github.io/expense-tracker-api](https://migueldecarlogomes.github.io/expense-tracker-api/)
-🐳 **Docker image:** `ghcr.io/migueldecarlogomes/expense-tracker-api`
+📄 **API docs:** [migueldecarlo.github.io/expense-tracker-api](https://migueldecarlo.github.io/expense-tracker-api/)
+🐳 **Docker image:** `ghcr.io/migueldecarlo/expense-tracker-api`
 
 > The docs on GitHub Pages show every endpoint with examples. To make real calls, run the API on your machine with one command (see [How to run](#how-to-run)).
 
@@ -103,7 +103,7 @@ dotnet test   # Docker must be running, for the test SQL Server
 You only need [Docker](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-git clone https://github.com/migueldecarlogomes/expense-tracker-api.git
+git clone https://github.com/migueldecarlo/expense-tracker-api.git
 cd expense-tracker-api
 docker compose up --build
 ```
@@ -130,6 +130,6 @@ C# 14 · .NET 10 · ASP.NET Core Web API · Entity Framework Core 10 · LINQ · 
 
 ## Author
 
-Made by [Miguel de Carlo Gomes](https://github.com/migueldecarlogomes), Systems Analysis and Development student and .NET back-end intern.
+Made by [Miguel de Carlo Gomes](https://github.com/migueldecarlo), Systems Analysis and Development student and .NET back-end intern.
 
 [MIT](LICENSE) license.

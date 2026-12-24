@@ -1,6 +1,6 @@
 # Expense Tracker API
 
-[![CI](https://github.com/migueldecarlogomes/expense-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/migueldecarlogomes/expense-tracker-api/actions/workflows/ci.yml)
+[![CI](https://github.com/migueldecarlo/expense-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/migueldecarlo/expense-tracker-api/actions/workflows/ci.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927)
 
@@ -8,8 +8,8 @@
 
 API REST de controle de gastos pessoais, feita em **C# com ASP.NET Core e EF Core**. Você cadastra categorias, lança gastos e receitas, define um orçamento por categoria no mês e pede um relatório que mostra o saldo e o quanto do orçamento já foi usado.
 
-📄 **Documentação da API:** [migueldecarlogomes.github.io/expense-tracker-api](https://migueldecarlogomes.github.io/expense-tracker-api/)
-🐳 **Imagem Docker:** `ghcr.io/migueldecarlogomes/expense-tracker-api`
+📄 **Documentação da API:** [migueldecarlo.github.io/expense-tracker-api](https://migueldecarlo.github.io/expense-tracker-api/)
+🐳 **Imagem Docker:** `ghcr.io/migueldecarlo/expense-tracker-api`
 
 > A documentação no GitHub Pages mostra todos os endpoints e exemplos. Para fazer chamadas de verdade, rode a API na sua máquina com um comando (veja [Como rodar](#como-rodar)).
 
@@ -103,7 +103,7 @@ O [GitHub Actions](.github/workflows/ci.yml) roda a cada push e pull request:
 Precisa só do [Docker](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-git clone https://github.com/migueldecarlogomes/expense-tracker-api.git
+git clone https://github.com/migueldecarlo/expense-tracker-api.git
 cd expense-tracker-api
 docker compose up --build
 ```
@@ -130,6 +130,6 @@ C# 14 · .NET 10 · ASP.NET Core Web API · Entity Framework Core 10 · LINQ · 
 
 ## Autor
 
-Feito por [Miguel de Carlo Gomes](https://github.com/migueldecarlogomes), estudante de Análise e Desenvolvimento de Sistemas e estagiário de back-end .NET.
+Feito por [Miguel de Carlo Gomes](https://github.com/migueldecarlo), estudante de Análise e Desenvolvimento de Sistemas e estagiário de back-end .NET.
 
 Licença [MIT](LICENSE).
